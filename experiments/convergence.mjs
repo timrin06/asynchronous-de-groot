@@ -1,4 +1,4 @@
-function study() {
+export function study(allowedGraphs = null) {
 const R=100,EPS=.01,H=2500,SEED=20261216;
 function rng(seed){let a=seed>>>0; return ()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;}}
 function graph(kind,n,w=1){
@@ -17,8 +17,8 @@ function simulate(p,f0,seed,record=false,horizon=H,eps=EPS){let n=f0.length,f=f0
 let rows=p.map(r=>r.map((x,i)=>[i,x]).filter(x=>x[1]>0));
 while(hi-lo>eps){let nt=t-Math.log(1-u())/n;if(nt>horizon){t=horizon;break;}t=nt;let i=Math.floor(u()*n),a=0;for(let [j,x] of rows[i])a+=x*f[j];f[i]=a;e++;let l=Infinity,h=-Infinity;for(let x of f){if(x<l)l=x;if(x>h)h=x;}if(l+1e-10<lo||h-1e-10>hi)throw Error("diameter invariant");lo=l;hi=h;if(record&&e%Math.max(1,n>>1)===0)hist.push([t,...f]);}
 if(record&&hist.at(-1)[0]!==t)hist.push([t,...f]);return {t,e,lo,hi,done:hi-lo<=eps,hist};}
-let rows=[],trials=[],cases={},top=[];
-function run(study,kind,n,w){const id=`${study}:${kind}:${n}:${w}`, {p,pos}=graph(kind,n,w), f0=Array.from({length:n},(_,i)=>+(i>=n/2)),seeds=Array.from({length:R},(_,i)=>(SEED+rows.length*10000+i*37)>>>0);let ts=[],ms=[],completed=0,hist=null;
+let rows=[],trials=[],cases={},top=[],caseIndex=0;
+function run(study,kind,n,w){const index=caseIndex++; if (allowedGraphs && !allowedGraphs.includes(kind)) return; const id=`${study}:${kind}:${n}:${w}`, {p,pos}=graph(kind,n,w), f0=Array.from({length:n},(_,i)=>+(i>=n/2)),seeds=Array.from({length:R},(_,i)=>(SEED+index*10000+i*37)>>>0);let ts=[],ms=[],completed=0,hist=null;
 for(let i=0;i<R;i++){let r=simulate(p,f0,seeds[i],i===0);ts.push(r.t);if(r.done){completed++;ms.push((r.lo+r.hi)/2)}trials.push({case:id,trial:i,seed:seeds[i],time:r.t,events:r.e,done:+r.done,lo:r.lo,hi:r.hi});if(i===0)hist=r.hist;}
 const avg=a=>a.reduce((s,x)=>s+x,0)/a.length,sd=a=>Math.sqrt(a.reduce((s,x)=>s+(x-avg(a))**2,0)/(a.length-1));let mean=avg(ts),gm=gap(p);let row={study,graph:kind,n,w,gamma:gm,repeats:R,completed,mean_tau:completed===R?mean:null,se_tau:completed===R?sd(ts)/Math.sqrt(R):null,observed_mean:mean,limit_mean:completed===R?avg(ms):null,limit_sd:completed===R?sd(ms):null};rows.push(row);cases[id]={p,f0,seeds};if(study==="topology")top.push({row,p,pos,f0,hist});}
 for(let k of ["complete","star","cycle","path","grid","barbell","weak_bridge"])run("topology",k,16,k==="weak_bridge"?.2:1);
@@ -29,12 +29,17 @@ return {rows,trials,cases,top,epsilon:EPS,horizon:H,repeats:R,seed:SEED};
 import fs from "node:fs";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
-const output=path.resolve(path.dirname(fileURLToPath(import.meta.url)),"../results");
-fs.mkdirSync(output,{recursive:true});
-const r=study();
 const csv=a=>Object.keys(a[0]).join(",")+"\n"+a.map(x=>Object.keys(a[0]).map(k=>x[k]??"").join(",")).join("\n")+"\n";
+export function writeStudy(allowedGraphs, output) {
+fs.mkdirSync(output,{recursive:true});
+const r=study(allowedGraphs);
 fs.writeFileSync(path.join(output,"summary.csv"),csv(r.rows));
 fs.writeFileSync(path.join(output,"trials.csv"),csv(r.trials));
 fs.writeFileSync(path.join(output,"configuration.json"),JSON.stringify({epsilon:r.epsilon,horizon:r.horizon,repeats:r.repeats,seed:r.seed,cases:r.cases},null,1));
 fs.writeFileSync(path.join(output,"sample-trajectories.json"),JSON.stringify(r.top.map(x=>({graph:x.row.graph,history:x.hist.filter((_,i)=>i%Math.max(1,Math.ceil(x.hist.length/180))===0||i===x.hist.length-1)}))));
 console.log(r.rows); console.log("Completed",r.trials.filter(x=>x.done).length,"of",r.trials.length);
+return r;
+}
+if (process.argv[1] && path.resolve(process.argv[1])===path.resolve(fileURLToPath(import.meta.url))) {
+writeStudy(null,path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../results"));
+}
