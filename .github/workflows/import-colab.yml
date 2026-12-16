@@ -1,6 +1,10 @@
 name: Import DeGroot Colab notebook
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/import-colab.yml"
   workflow_dispatch:
 
 permissions:
