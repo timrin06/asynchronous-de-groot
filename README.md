@@ -5,6 +5,7 @@
 **При 16 участниках** полный граф достигал согласия в среднем за 6,50 единицы времени, а две клики со слабым мостом — за 770,62. Ниже можно сравнить устройство сетей и увидеть, как менялись мнения.
 
 - [Отчёт о производственной практике «Асинхронная динамика Де Гроота»](report/degroot.pdf) · [Исходник LaTeX](report/degroot.tex)
+- [отчёт_draft — расширенная версия с графиками](report/%D0%BE%D1%82%D1%87%D1%91%D1%82_draft.pdf) · [Исходник LaTeX](report/%D0%BE%D1%82%D1%87%D1%91%D1%82_draft.tex)
 - [Исходный Colab-ноутбук](notebooks/degroot_colab.ipynb)
 - [Отчёт о новых экспериментах](results/report.md)
 - [Новый Python-ноутбук](notebooks/convergence_experiments.ipynb) · [Colab](https://colab.research.google.com/github/timrin06/asynchronous-de-groot/blob/main/notebooks/convergence_experiments.ipynb)
@@ -74,7 +75,10 @@
 
 ## Воспроизведение
 
-Для сборки отчёта нужны XeLaTeX и шрифты Liberation Serif и Liberation Sans. В каталоге `report` дважды выполните `xelatex degroot.tex`, чтобы обновить оглавление. Рисунки находятся в `report/figures`.
+Команды сборки выполняйте из каталога `report` дважды, чтобы обновить оглавление.
+
+- Основной отчёт — `pdflatex degroot.tex`. Нужны пакеты поддержки русского языка.
+- Расширенный черновик — `xelatex отчёт_draft.tex`. Нужны шрифты Liberation Serif и Liberation Sans. Рисунки находятся в `report/figures`.
 
 Для повторения экспериментов запустите в корне проекта следующую команду.
 
