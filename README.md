@@ -2,6 +2,7 @@
 
 Эксперименты со сходимостью асинхронной динамики Де Гроота на конечных графах.
 
+- [Отчёт о производственной практике «Асинхронная динамика Де Гроота» (PDF)](report/degroot.pdf) · [Исходник LaTeX](report/degroot.tex)
 - [Исходный Colab-ноутбук](notebooks/degroot_colab.ipynb)
 - [Отчёт о новых экспериментах](results/report.md)
 - [Новый Python-ноутбук](notebooks/convergence_experiments.ipynb) · [Colab](https://colab.research.google.com/github/timrin06/asynchronous-de-groot/blob/main/notebooks/convergence_experiments.ipynb)

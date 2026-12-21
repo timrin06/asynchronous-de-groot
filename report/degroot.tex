@@ -1,0 +1,209 @@
+\documentclass[12pt]{amsart}
+\usepackage{extsizes}
+\usepackage{amsmath,amssymb,amsthm,graphicx,mathrsfs,stmaryrd, comment, mathtools}
+\usepackage[utf8]{inputenc}
+\usepackage[T2A]{fontenc}
+\usepackage[russian]{babel}
+\usepackage[left=2.5cm,right=2.2cm,top=2.5cm,bottom=3.5cm]{geometry}
+\usepackage[colorlinks=false,unicode=true]{hyperref}
+
+\newtheorem{theorem}{Теорема}
+\newtheorem{lemma}{Лемма}
+\theoremstyle{definition}
+\newtheorem{definition}{Определение}
+\newtheorem{proposition}{Предложение}
+\let\epsilon\varepsilon
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\PP}{\mathcal{P}}
+\newtheorem{corollary}{Следствие}
+%% и другие ваши типы теорем
+
+\begin{document}
+	\thispagestyle{empty}
+	\begin{center}
+		ФЕДЕРАЛЬНОЕ ГОСУДАРСТВЕННОЕ БЮДЖЕТНОЕ\\
+		ОБРАЗОВАТЕЛЬНОЕ УЧРЕЖДЕНИЕ ВЫСШЕГО ОБРАЗОВАНИЯ\\
+		``САНКТ-ПЕТЕРБУРГСКИЙ ГОСУДАРСТВЕННЫЙ УНИВЕРСИТЕТ''\\
+		(СПбГУ)\\
+		\vfil
+		Образовательная программа бакалавриата ``Математика''
+		\vfil\vfil
+		\includegraphics[width=0.35\textwidth]{eagle.png}
+		\vfil\vfil
+		\textbf{\large Отчёт о производственной практике}\\
+		по задаче\\
+		\textbf{«Асинхронная динамика Де Гроота»}
+	\end{center}
+	
+	\vfil\vfil
+	\halign to \textwidth
+	{#\hfil\tabskip=0pt plus1fill &#\hfil\tabskip=0pt\cr
+		&
+		Выполнили студенты 1 курса бакалавриата\cr
+		&
+		Шмойлов Артём Алексеевич\cr
+		&
+		Чесноков Михаил Александрович\cr
+		&
+		Инамов Тимур Русланович\cr
+		&
+		Мурзанов Искандер Шамилевич\cr
+		&
+		Глушков Остап Степанович\cr
+		\noalign{\vfil}
+		&
+		Ментор:\cr
+		&
+		Юдин Глеб Александрович\cr}
+	
+	\vfil\vfil
+	\begin{center}
+		Санкт-Петербург\\
+		2026
+	\end{center}
+	\eject
+	
+	%%==================================================================
+	\vspace{2cm}
+	\tableofcontents
+	\newpage
+	
+	
+	\section*{Отчёт о практике}
+	
+	Рассматриваемая нами задача относится к теории потенциала на графах.
+	
+	Пусть $G = (V, E)$ - простой граф, и пусть $|V| = n, n \in \N$. Введём обозначение. Пусть для $e = (x, y) \in E$: 
+	\[
+	e^{-} \overset{def}{=}x, \; e^{+} \overset{def}{=} y
+	\]
+	
+	\begin{definition}[проводимость]\label{conductivity}
+		Отображение $c : E \to \R_{+}$ называется проводимостью, если $\forall (x, y) \in E \; (c(x, y) = c(y, x))$
+	\end{definition}
+	
+	\begin{definition}[сопротивление]\label{resistance}
+		Назовём $\frac{1}{c(e)}$ - сопротивлением ребра $e$ и обозначим $r(e)$.	
+	\end{definition}
+	Пусть $c, r$ - проводимость и сопротивление графа $G$ соответсвенно. \newline
+	$ y \sim x \overset{def}{\Leftrightarrow} \exists e \in E : e^{-} = y, e^{+} = x$ \newline
+	Обозначим $\pi(x) = \sum_{y \sim x} c(x, y)$.
+	\begin{comment}
+		Определим вероятностное пространство 
+		\[
+		(\Omega, p), \; \Omega = {V \times V}, \; p(x, y) = 
+		\begin{cases}
+			\frac{c(x, y)}{\pi(x)}, \quad (x, y) \in E \\
+			0, \quad (x, y) \notin E
+		\end{cases}
+		\]
+		Определим
+		$\PP \in M_{V \times V}, \PP_{xy} := p(x, y)$
+		
+	\end{comment}
+	
+	Далее введём \textit{оператор усреднения} $\mathbf{P}$ следующим образом:
+	
+	\begin{definition}[оператор усреднения]\label{operator_average}
+		Пусть на вершинах графа задана функция $f : V \to \R$. Зададим оператор усреднения формулой:
+		\[
+		\mathbf{P} f(x) = \sum_{y\sim x} p(x, y) f(y).
+		\]
+	\end{definition}
+	
+%	\begin{definition}[оператор усреднения]\label{operator_average}
+%		Пусть на вершинах графа задана функция $f : V \to \R$. Отображение $\mathbf{P} : Hom(V, \R) \times V \to Hom(V, \R)$, где $Hom(V, \R)$ - это множество функций из $V$ в $\R$, называется оператором усреднения в вершине $v$, если
+%		$\mathbf{P}fv(v) = \sum_{y \sim v} p(v, y) f(y)$ и $\mathbf{P}fv(x) =f(x)$ для $x \ne v$.
+%	\end{definition}
+	
+	Все это относится к общей теории потенциалов на графах. Асинхронная динамика Де Гроота задётся следующим образом: на множестве вершин графа задаётся функция $f$ (возможно случайным образом) интерпретируемая как начальные мнения субъектов. Также каждая вершина графа снабжается "пуассоновским будильником"\ - пуассоновским случайным процессом со средним $1$. В момент "срабатывания будильника"\ значение $f(x)$ в вершине $x$ заменяется на среднее $\mathbf{P} f(x)$.
+	
+	Как известно из литературы, это процесс сходится к некоторому предельному распределению (см. \cite{AH}).
+	
+%	\begin{definition}[Пуассоновские часы]\label{poisson_clock}
+%		Мы оснащаем каждую вершину $v \in V$ Пуассоновским процессом $\mathcal{P}^v = \{ X_1^v, X_2^v, \ldots \}$, где $X_1^v, X_2^v, \ldots $ - н. о. р. с. в. с распределением Пуассона и средним 1. При этом $X_i^v$ и $X_j^w$ независимы при $v \ne w$.
+%	\end{definition}
+%
+%	
+%	Обозначим $\Omega = \bigtimes_{v \in V, \: i \in \N} \Omega_i^v$, где $\Omega_i^v$ - вероятностное пространство $X_i^v$.
+%	
+%	\begin{definition}[Функция срезов]\label{cuts_function}
+%		Функция $\mathscr{C}: \R^+ \times \Omega \to Hom(V, \R)$ называется функцией срезов для $f \in Hom(V, \R)$, если
+%		$$
+%		\mathscr{C}(0, a) = f
+%		$$
+%		$$
+%		T_i^v(a) = k \implies \mathscr{C}(k, a) = \mathbf{P}\mathscr{C}(l, a)v
+%		$$
+%		для всех $l$ в некоторой левой окрестности $(j, k)$ и она является ступенчатой для всяких фиксированных $(a, v)$, единственными точками разрыва являются $k$ как выше. $T_i^v(a) = \sum_{j = 1}^{i} X_i^v(pr_{\Omega_i^v}a)$.
+%	\end{definition}
+	
+	%Это можно представлять, как часы, находящиеся в каждой вершине и звонящие в случайный момент. Когда это происходит, значение в вершине, где они прозвонили, заменяется на взевешенное среднее значений в соседях.
+	
+	%Знаменательным результатом, который служит предпосылкой к нашей работе, является следующее:
+	
+%	\begin{theorem}\label{theorem-one}
+%		Функция срезов сходится по вероятности\cite{Converge}, т. е.
+%		$$
+%		\exists g \in Hom(V, \R)  \ \forall \epsilon>0 \ lim_{n \to \infty} \mathbb{P}(max(|\mathscr{C}(k) - g|) > \epsilon) = 0
+%		$$
+%	\end{theorem}
+	
+	
+	%\section*{Проделанная работа и дальнейшей работы}
+	
+	В ходе выполнения работы мы ознакомились с доступной литературой по теме исследования (\cite{Converge}, \cite{AH}), формализовали поставленную задачу и выработали дальнейшие шаги исследования.
+	
+	Целью нашего проекта является изучение \textit{скорости} сходимости к предельному распределению асинхронной динамики Де Гроота для различных примеров графов и начальной функции $f$.
+	
+	Планируется использовать средства языка программирования Python для моделирования асинхронной динамики Де Гроота на различных примерах графов. В частности, нас интересуют семейства графов с наихудшей скоростью сходимости.
+	
+	%Получив информацию о скорости сходимости на частных примерах, мы перейдем к построению гипотезы на основе полученных данных, после чего ее планируется исследовать математическими средствами.
+	
+	%Результатом должны стать оценки скорости сходимости для самых часто встречающихся на практике графов и развитие теории в отношении общей задачи. В случае успеха проекта, возможно получение важных теоретических результатов.
+	
+	
+	\begin{comment}
+		В этом разделе пишите нужное. \texttt{}
+		
+		Включные формулы оформляются так: $\sum_{k=1}^\infty a_k < \infty$.
+		
+		Выключные же вот так:
+		$$
+		\int_{0}^1 x^2 dx = \left. \frac{x^3}{3}\right|_0^1=\frac{1}{3}.
+		$$
+		
+		Если хочется ссылаться на формулу, то следует задать ей label. Делается это так:
+		\begin{equation}\label{equation-one}
+			x^n+y^n=1.
+		\end{equation}
+		
+		Вот так можно задавать определения и формулировать теоремы:
+		
+		\begin{definition}\label{definition-one}
+			Сепулька -- это\dots
+		\end{definition}
+		
+		\begin{theorem}\label{theorem-one}
+			Все сепульки -- не барабульки.
+		\end{theorem}
+		
+		А вот так можно ссылаться на то, что надо: формула \eqref{equation-one}, определение \ref{definition-one}, теорема \ref{theorem-one}, книжка \cite[Страшная книжка по теории потенциала]{AH}.
+		
+		Вот книжка по \LaTeX: \href{https://old.mccme.ru/free-books/llang/newllang.pdf}{ссылка}.
+		
+		\begin{thebibliography}{9}
+			\bibitem[AdHed]{AH} Adams D.R., Hedberg L.I. \flqq Function Spaces and Potential Theory\frqq \ Grundlehren der Mathematischen Wissenschaften, vol. 314, pp. xii+366. Springer, Berlin (1996)
+			\bibitem[ArcozzChalLevMoz]{ACLM} Nicola Arcozzi, Nikolaos Chalmoukis, Matteo Levi, Pavel Mozolyako \flqq Two-weight dyadic Hardy inequalities\frqq \, Atti Accad. Naz. Lincei Cl. Sci. Fis. Mat. Natur. 34 (2023), no. 3, pp. 657–714 
+		\end{thebibliography}
+		
+	\end{comment}
+	
+	\begin{thebibliography}{9}
+		\bibitem{Converge} B. Golub, E. Sadler,  \flqq Leaning in social networks\frqq \, The Oxford handbook of economics of networks,
+		Y. Bramoullé, A. Galeotti, and B. W. Rogers (eds.), Oxford University Press, Oxford, UK, 2016. Proposition 9. 
+		\bibitem{AH} D. Elboim, Y. Peres, R. Peretz, \flqq The asynchronous DeGroot dynamics\frqq, Random structures and algorythms, Volume 65, Issue 4, 10 July, 2024, 857-895
+	\end{thebibliography}
+	
+\end{document}
