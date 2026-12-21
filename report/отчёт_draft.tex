@@ -5,10 +5,16 @@
 \setmainfont{Liberation Serif}
 \setsansfont{Liberation Sans}
 \usepackage[left=24mm,right=23mm,top=23mm,bottom=24mm]{geometry}
-\usepackage[unicode,hidelinks]{hyperref}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}
 \hypersetup{pdftitle={Асинхронная динамика Де Гроота. Отчёт о производственной практике}}
 \renewcommand{\contentsname}{Содержание}
 \setcounter{tocdepth}{1}
+\makeatletter
+\renewcommand{\l@section}[2]{%
+  \addvspace{.55em}%
+  \@dottedtocline{1}{0pt}{1.6em}{#1}{#2}%
+}
+\makeatother
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{5pt}
 \setlength{\emergencystretch}{3em}
@@ -40,7 +46,9 @@
 \endgroup
 \setcounter{page}{2}
 \tableofcontents
-\bigskip
+\clearpage
+\section*{\sffamily Введение}
+\addcontentsline{toc}{section}{\sffamily Введение}
 \topic{Какой граф быстрее приводит к согласию?}
 Сначала половина участников придерживается мнения 0, а вторая половина — мнения 1. Каждый пересматривает своё мнение в случайный момент, учитывая мнения соседей. Сколько времени пройдёт, прежде чем разница между любыми двумя мнениями станет не больше 0,01?
 
@@ -205,6 +213,8 @@
 \topic{Данные и воспроизведение}
 В корне \href{https://github.com/timrin06/asynchronous-de-groot}{репозитория проекта} выполните команду \texttt{node experiments/convergence.mjs}. В каталоге \texttt{results} таблица \texttt{summary.csv} содержит 17 серий, а \texttt{trials.csv} — результаты каждого запуска. Рисунки 2 и 4 построены по траекториям и отдельным запускам, а рисунки 3 и 5 — по сводным данным.
 
+\phantomsection
+\addcontentsline{toc}{section}{\sffamily Литература}
 \topic{Литература}
 {\small
 [1] Dor Elboim, Yuval Peres, Ron Peretz. \textit{The asynchronous DeGroot dynamics}. Random Structures \& Algorithms, 65(4), 857–895, 2024. \href{https://doi.org/10.1002/rsa.21248}{Журнальная версия}. Нумерация теорем приведена по \href{https://arxiv.org/abs/2209.05764}{препринту 2209.05764}.
