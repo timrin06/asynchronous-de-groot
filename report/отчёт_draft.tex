@@ -1,6 +1,7 @@
 % Сборка из каталога report: два запуска xelatex отчёт_draft.tex
 \documentclass[12pt,a4paper]{article}
 \usepackage{amsmath,amssymb,graphicx,booktabs,xcolor,fontspec}
+\usepackage{pdfpages}
 \setmainfont{Liberation Serif}
 \setsansfont{Liberation Sans}
 \usepackage[left=24mm,right=23mm,top=23mm,bottom=24mm]{geometry}
@@ -20,39 +21,14 @@
 \newcommand{\E}{\mathbb E}
 \newcommand{\tauo}{\tau_{\varepsilon}}
 \begin{document}
-% Титульный лист
-\begin{titlepage}
-\centering
-{\small
-ФЕДЕРАЛЬНОЕ ГОСУДАРСТВЕННОЕ БЮДЖЕТНОЕ\\
-ОБРАЗОВАТЕЛЬНОЕ УЧРЕЖДЕНИЕ ВЫСШЕГО ОБРАЗОВАНИЯ\\
-«САНКТ-ПЕТЕРБУРГСКИЙ ГОСУДАРСТВЕННЫЙ УНИВЕРСИТЕТ»\par}
-\medskip
-Образовательная программа бакалавриата «Математика»\par
-\vfill
-\includegraphics[width=.28\linewidth]{eagle.png}\par
-\vfill
-{\large Отчёт о производственной практике\par}
-\medskip
-{\LARGE\sffamily\bfseries\color{ink} Асинхронная динамика Де Гроота\par}
-\vfill
-\begin{flushright}
-\begin{minipage}{.60\linewidth}
-\raggedright
-\textbf{Выполнили студенты 1 курса бакалавриата}\\[4pt]
-Шмойлов Артём Алексеевич\\
-Чесноков Михаил Александрович\\
-Инамов Тимур Русланович\\
-Мурзанов Искандер Шамилевич\\
-Глушков Остап Степанович\par
-\medskip
-\textbf{Ментор}\\[4pt]
-Юдин Глеб Александрович
-\end{minipage}
-\end{flushright}
-\vfill
-Санкт-Петербург\\2026
-\end{titlepage}
+% Вставляем первую страницу основного отчёта в её исходном размере.
+\begingroup
+  \paperwidth=8.5in
+  \paperheight=11in
+  \pdfpagewidth=\paperwidth
+  \pdfpageheight=\paperheight
+  \includepdf[pages=1,noautoscale=true,offset=-0.001bp -0.001bp]{degroot.pdf}
+\endgroup
 \setcounter{page}{2}
 \tableofcontents
 \bigskip
