@@ -37,7 +37,13 @@ fs.writeFileSync(path.join(output,"summary.csv"),csv(r.rows));
 fs.writeFileSync(path.join(output,"trials.csv"),csv(r.trials));
 fs.writeFileSync(path.join(output,"configuration.json"),JSON.stringify({epsilon:r.epsilon,horizon:r.horizon,repeats:r.repeats,seed:r.seed,cases:r.cases},null,1));
 fs.writeFileSync(path.join(output,"sample-trajectories.json"),JSON.stringify(r.top.map(x=>({graph:x.row.graph,history:x.hist.filter((_,i)=>i%Math.max(1,Math.ceil(x.hist.length/180))===0||i===x.hist.length-1)}))));
-console.log(r.rows); console.log("Completed",r.trials.filter(x=>x.done).length,"of",r.trials.length);
+// Округление только для вывода в консоль. В файлах сохраняется полная точность.
+const displayRows = r.rows.map(row => Object.fromEntries(
+  Object.entries(row).map(([key, value]) => [
+    key, typeof value === "number" ? Number(value.toFixed(3)) : value
+  ])
+));
+console.log(displayRows); console.log("Completed",r.trials.filter(x=>x.done).length,"of",r.trials.length);
 return r;
 }
 if (process.argv[1] && path.resolve(process.argv[1])===path.resolve(fileURLToPath(import.meta.url))) {
